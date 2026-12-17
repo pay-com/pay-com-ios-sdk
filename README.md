@@ -1,9 +1,63 @@
 # Pay.com iOS SDK
 
-Prebuilt XCFrameworks of the Pay.com iOS SDK, for Swift Package Manager. This repository holds
-only the package manifest and the release binaries.
+Pay.com's iOS SDK: a ready-made payment sheet (`PayDropIn`), or headless card payments with
+SDK-owned card fields; 3-D Secure and payment method redirects either way. iOS 15 or later.
 
-The first release, 1.0.0, is on its way. Once it's out, add the package in Xcode
-(File > Add Package Dependencies…) with this repository's URL and the version `1.0.0`.
+This repository holds the SDK as prebuilt XCFrameworks, attached to each
+[release](https://github.com/pay-com/pay-com-ios-sdk/releases), for Swift Package Manager.
 
-MIT licence, see [LICENSE](LICENSE).
+## Install
+
+In Xcode, choose File > Add Package Dependencies and enter `https://github.com/pay-com/pay-com-ios-sdk`. Or, in
+`Package.swift`:
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/pay-com/pay-com-ios-sdk", from: "1.0.0"),
+],
+targets: [
+    .target(
+        name: "MyApp",
+        dependencies: [
+            .product(name: "PayCheckout", package: "pay-com-ios-sdk"),
+            .product(name: "PayDropIn", package: "pay-com-ios-sdk"),
+        ]
+    ),
+]
+```
+
+Add the products you use (`PayCheckout`, `PayCore`, `PayElements`, `PayThreeDS`, `PayCSE`, `PayDropIn`, `PayLinkOut`). Each brings the frameworks it needs, and Xcode embeds and
+signs them in your app.
+
+| Product | What |
+|---|---|
+| `PayCheckout` | The headless API: `PayCheckout`, `PayPaymentRequest`, `PayResult`, `handleReturn`, Apple Pay, `updateDetails`, partial approval. |
+| `PayDropIn` | The drop-in: a sheet (`PayDropIn`) or a view in your own screen (`PayEmbeddedDropInView`). |
+| `PayElements` | SDK-owned UIKit card fields: `PayCardNumberField`, `PayExpiryField`, `PayCVCField`, `PayNameField`, `PayCardFields`. |
+| `PayThreeDS` | The 3-D Secure challenge and 3DS Method runners. |
+| `PayCSE` | Client-side encryption of a card or a CVC. |
+| `PayCore` | Models, `PayError`, `PayResult`, `PaySDK`. |
+| `PayLinkOut` | Opens a checkout your server created in the browser, under the store rules. No other product needed. |
+
+## Drop-in
+
+```swift
+import PayCheckout
+import PayDropIn
+
+let checkout = try await PayCheckout(clientSecret: secret, configuration: .init(returnURL: URL(string: "myshop://pay")!))
+switch await PayDropIn(checkout: checkout, configuration: .init(merchantDisplayName: "My Shop")).present(from: self) {
+case .succeeded, .processing: break  // verify on your server, then fulfil
+case .canceled: break                // the shopper closed the sheet
+case .failed: break                  // the session can't be paid any more: create a new one
+case .partialApprovalRequired: break // decide with the checkout
+}
+```
+
+The SDK's text comes in 23 languages. Its privacy manifests (`PrivacyInfo.xcprivacy`, in
+`PayCore.framework` and `PayLinkOut.framework`) show in your app's privacy report. What changed in
+each version is in the release notes.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
