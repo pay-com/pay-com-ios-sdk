@@ -13,7 +13,7 @@ In Xcode, choose File > Add Package Dependencies and enter `https://github.com/p
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/pay-com/pay-com-ios-sdk", from: "1.0.0"),
+    .package(url: "https://github.com/pay-com/pay-com-ios-sdk", from: "1.0.1"),
 ],
 targets: [
     .target(
@@ -34,8 +34,8 @@ signs them in your app.
 | `PayCheckout` | The headless API: `PayCheckout`, `PayPaymentRequest`, `PayResult`, `handleReturn`, Apple Pay, `updateDetails`, partial approval. |
 | `PayDropIn` | The drop-in: a sheet (`PayDropIn`) or a view in your own screen (`PayEmbeddedDropInView`). |
 | `PayElements` | SDK-owned UIKit card fields: `PayCardNumberField`, `PayExpiryField`, `PayCVCField`, `PayNameField`, `PayCardFields`. |
-| `PayThreeDS` | The 3-D Secure challenge and 3DS Method runners. |
-| `PayCSE` | Client-side encryption of a card or a CVC. |
+| `PayThreeDS` | 3-D Secure, used by `PayCheckout`. It has no API of its own. |
+| `PayCSE` | Client-side encryption of a card or a CVC. Available once Pay.com enables client-side encryption for your account. |
 | `PayCore` | Models, `PayError`, `PayResult`, `PaySDK`. |
 | `PayLinkOut` | Opens a checkout your server created in the browser, under the store rules. No other product needed. |
 
@@ -60,4 +60,5 @@ each version is in the release notes.
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). `PayCSE.framework` includes mlkem-native, under its own license: see
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
